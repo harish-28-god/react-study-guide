@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>React for Absolute Beginners: The Foundation</title>
+    <style>
+        /* --- CSS STYLES --- */
+        :root {
+            --bg-body: #0d1117;
+            --bg-card: #161b22;
+            --bg-sidebar: #010409;
+            --text-main: #c9d1d9;
+            --text-muted: #8b949e;
+            --primary: #58a6ff; /* GitHub Blue */
+            --code-bg: #000000;
+            --code-border: #30363d;
+            --accent: #238636; /* Green */
+            --error: #da3633;
+            
+            /* Syntax Highlighting Colors */
+            --sh-keyword: #ff7b72;
+            --sh-function: #d2a8ff;
+            --sh-string: #a5d6ff;
+            --sh-tag: #7ee787;
+            --sh-attr: #79c0ff;
+            --sh-comment: #8b949e;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        /* Layout */
+        .container {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            min-height: 100vh;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Sidebar */
+        aside {
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--code-border);
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            padding: 2rem 1rem;
+        }
+
+        .brand {
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: var(--text-main);
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .brand span { color: var(--primary); }
+
+        nav ul { list-style: none; }
+        nav li { margin-bottom: 0.5rem; }
+        
+        nav a {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            display: block;
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+        nav a:hover { color: var(--text-main); background: rgba(255,255,255,0.05); }
+        nav a.active {
+            color: var(--primary);
+            background: rgba(88, 166, 255, 0.1);
+            font-weight: 600;
+        }
+
+        .nav-header {
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin: 1.5rem 0 0.5rem 0.8rem;
+            letter-spacing: 0.5px;
+        }
+
+        /* Main Content */
+        main {
+            padding: 3rem 4rem;
+            max-width: 900px;
+        }
+
+        h1 { font-size: 2.5rem; margin-bottom: 0.5rem; color: white; }
+        .subtitle { color: var(--text-muted); margin-bottom: 3rem; font-size: 1.1rem; }
+        
+        h2 {
+            font-size: 1.8rem;
+            margin-top: 4rem;
+            margin-bottom: 1.5rem;
+            color: white;
+            border-bottom: 1px solid var(--code-border);
+            padding-bottom: 0.5rem;
+        }
+        
+        h3 { font-size: 1.3rem; margin-top: 2rem; margin-bottom: 1rem; color: var(--primary); }
+        p { margin-bottom: 1.2rem; color: var(--text-main); }
+        ul, ol { margin-bottom: 1.2rem; margin-left: 1.5rem; color: var(--text-main); }
+        li { margin-bottom: 0.5rem; }
+
+        /* Code Blocks */
+        .code-block {
+            background-color: var(--code-bg);
+            border: 1px solid var(--code-border);
+            border-radius: 6px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        /* Syntax Classes */
+        .kw { color: var(--sh-keyword); }
+        .fn { color: var(--sh-function); }
+        .str { color: var(--sh-string); }
+        .tag { color: var(--sh-tag); }
+        .attr { color: var(--sh-attr); }
+        .com { color: var(--sh-comment); font-style: italic; }
+        .op { color: var(--sh-keyword); }
+
+        /* Callouts */
+        .note {
+            background-color: rgba(88, 166, 255, 0.1);
+            border-left: 4px solid var(--primary);
+            padding: 1rem 1.5rem;
+            border-radius: 0 6px 6px 0;
+            margin: 2rem 0;
+            color: #e6edf3;
+        }
+        .note strong { color: var(--primary); display: block; margin-bottom: 0.5rem; }
+
+        /* Quiz */
+        .quiz {
+            background: var(--bg-card);
+            border: 1px solid var(--code-border);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 2rem;
+        }
+        .quiz-question { font-weight: 600; margin-bottom: 1rem; }
+        .quiz-options { display: flex; flex-direction: column; gap: 0.5rem; }
+        .quiz-option {
+            background: rgba(255,255,255,0.03);
+            padding: 0.8rem;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: 0.2s;
+        }
+        .quiz-option:hover { border-color: var(--text-muted); }
+        .quiz-option.correct { background: rgba(35, 134, 54, 0.2); border-color: var(--accent); color: var(--accent); }
+        .quiz-option.wrong { background: rgba(218, 54, 51, 0.2); border-color: var(--error); color: var(--error); }
+        .feedback { margin-top: 1rem; font-size: 0.9rem; font-weight: 600; min-height: 1.5rem; }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .container { grid-template-columns: 1fr; }
+            aside { display: none; }
+            main { padding: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- SIDEBAR NAVIGATION -->
+    <aside>
+        <div class="brand">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="14.31" y1="8" x2="20.05" y2="17.94"></line><line x1="9.69" y1="8" x2="21.17" y2="8"></line><line x1="7.38" y1="12" x2="13.12" y2="2.06"></line><line x1="9.69" y1="16" x2="3.95" y2="6.06"></line><line x1="14.31" y1="16" x2="2.83" y2="16"></line><line x1="16.62" y1="12" x2="10.88" y2="21.94"></line></svg>
+            React<span>Basics</span>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#intro">1. Setup & First Steps</a></li>
+                <li><a href="#jsx">2. Understanding JSX</a></li>
+                <li><a href="#components">3. Components</a></li>
+                <li><a href="#props">4. Props (Data)</a></li>
+                <li><a href="#lists">5. Lists & Keys</a></li>
+                <li><a href="#state">6. State & Interaction</a></li>
+                <li><a href="#forms">7. Forms & Inputs</a></li>
+            </ul>
+            
+            <div class="nav-header">Advanced</div>
+            <ul>
+                <li><a href="#producthunt">8. Building Product Hunt</a></li>
+                <li><a href="#redux">9. Redux Intro</a></li>
+                <li><a href="#graphql">10. GraphQL Intro</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main>
+        <h1>React Study Guide</h1>
+        <p class="subtitle">From Zero to Hero. Focus on understanding the basics.</p>
+
+        <!-- MODULE 1: SETUP -->
+        <section id="intro">
+            <article>
+                <h2>1. Getting Started & Setup</h2>
+                <p>React is a JavaScript library. To run it, we need a tool that sets up the environment. We use <strong>Vite</strong> because it is incredibly fast and modern.</p>
+
+                <h3>The Terminal Commands</h3>
+                <p>Open your terminal (Command Prompt or Terminal) and run these commands one by one. Don't worry if you don't understand them yet, just follow the instructions.</p>
+
+                <div class="code-block">
+<span class="com"># 1. Create a new folder named 'my-react-app'</span>
+<span class="kw">npm</span> create vite@latest my-react-app -- --template react
+
+<span class="com"># 2. Go into the folder</span>
+<span class="kw">cd</span> my-react-app
+
+<span class="com"># 3. Download necessary libraries</span>
+<span class="kw">npm</span> install
+
+<span class="com"># 4. Start the development server</span>
+<span class="kw">npm</span> run dev
+</div>
+
+                <div class="note">
+                    <strong>Browser Preview:</strong><br>
+                    After running `npm run dev`, the terminal will show a link (usually `http://localhost:5173`). Click it to see your blank app in the browser.
+                </div>
+
+                <h3>Project Structure</h3>
+                <p>Open the folder in your Code Editor (like VS Code). The most important folder is `src`. This is where we will write all our code.</p>
+                <ul>
+                    <li><code>src/App.jsx</code>: This is your main component.</li>
+                    <li><code>src/main.jsx</code>: This connects React to your HTML file.</li>
+                    <li><code>public/index.html</code>: The actual HTML file the browser loads.</li>
+                </ul>
+            </article>
+        </section>
+
+        <!-- MODULE 2: JSX -->
+        <section id="jsx">
+            <article>
+                <h2>2. JSX: HTML inside JavaScript</h2>
+                <p>JSX allows us to write HTML-like code inside our JavaScript files. It makes the code easy to read. However, there are strict rules you must follow.</p>
+
+                <h3>Rule 1: Return a Single Parent</h3>
+                <p>You cannot return two HTML tags side-by-side. You must wrap them in a parent tag (like a `div`) or an empty tag `< > < />` (Fragment).</p>
+
+                <div class="code-block">
+<span class="kw">import</span> React <span class="kw">from</span> <span class="str">'react'</span>;
+
+<span class="kw">function</span> <span class="fn">Welcome</span>() {
+  <span class="kw">return</span> (
+    <span class="op">&lt;</span><span class="tag">div</span><span class="op">&gt;</span>
+        <span class="op">&lt;</span><span class="tag">h1</span><span class="op">&gt;</span>Hello World<span class="op">&lt;/</span><span class="tag">h1</span><span class="op">&gt;</span>
+        <span class="op">&lt;</span><span class="tag">p</span><span class="op">&gt;</span>This is a React app.<span class="op">&lt;/</span><span class="tag">p</span><span class="op">&gt;</span>
+    <span class="op">&lt;/</span><span class="tag">div</span><span class="op">&gt;</span>
+  );
+}
+
+<span class="kw">export default</span> Welcome;
+</div>
+
+                <h3>Rule 2: className vs class</h3>
+                <p>In HTML, we use `class="container"`. In JSX, `class` is a reserved word (used for creating JavaScript objects). So, we use `className`.</p>
+
+                <div class="code-block">
+<span class="op">&lt;</span><span class="tag">div</span> <span class="attr">className</span>=<span class="str">"my-box"</span><span class="op">&gt;</span>
+    Content here...
+<span class="op">&lt;/</span><span class="tag">div</span><span class="op">&gt;</span>
+</div>
+
+                <h3>Rule 3: Curly Braces for Variables</h3>
+                <p>If you want to use a variable or math inside your HTML, wrap it in curly braces `{ }`.</p>
+
+                <div class="code-block">
+<span class="kw">function</span> <span class="fn">UserGreeting</span>() {
+  <span class="kw">const</span> name = <span class="str">"Alex"</span>;
+  <span class="kw">const</span> age = 25;
+
+  <span class="kw">return</span> (
+    <span class="op">&lt;</span><span class="tag">h1</span><span class="op">&gt;</span>
+        Hello, {name}! You are {age} years old.
+    <span class="op">&lt;/</span><span class="tag">h1</span><span class="op">&gt;</span>
+  );
+}
+</div>
+
+                <!-- Quiz 1 -->
+                <div class="quiz">
+                    <div class="quiz-question">Which attribute is used to add a CSS class in JSX?</div>
+                    <div class="quiz-options">
+                        <div class="quiz-option" onclick="checkAnswer(this, false)">class</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, true)">className</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, false)">css</div>
+                    </div>
+                    <div class="feedback"></div>
+                </div>
+            </article>
+        </section>
+
+        <!-- MODULE 3: COMPONENTS -->
+        <section id="components">
+            <article>
+                <h2>3. Components</h2>
+                <p>Components are reusable pieces of UI. Think of them like Lego blocks. You build a small component (like a Button) and use it many times.</p>
+                <p>In modern React, we use <strong>Functional Components</strong>. They are just JavaScript functions that return JSX.</p>
+
+                <h3>Creating a Button Component</h3>
+                <div class="code-block">
+<span class="com">// src/components/Button.jsx</span>
+
+<span class="kw">function</span> <span class="fn">Button</span>() {
+  <span class="kw">return</span> (
+    <span class="op">&lt;</span><span class="tag">button</span> <span class="attr">style</span>=<span class="op">{{</span> <span class="attr">padding</span>: <span class="str">"10px"</span> <span class="op">}}</span><span class="op">&gt;</span>
+        Click Me
+    <span class="op">&lt;/</span><span class="tag">button</span><span class="op">&gt;</span>
+  );
+}
+
+<span class="kw">export default</span> Button;
+</div>
+
+                <div class="note">
+                    <strong>Inline Styles:</strong><br>
+                    Note the `style={{ padding: "10px" }}`. In JSX, styles accept a JavaScript object, so we use double curly braces. CSS properties must be camelCase (e.g., `backgroundColor` instead of `background-color`).
+                </div>
+
+                <h3>Using the Component</h3>
+                <p>To use a component, you must import it at the top of your file and write it like an HTML tag.</p>
+                <div class="code-block">
+<span class="kw">import</span> Button <span class="kw">from</span> <span class="str">'./components/Button'</span>;
+
+<span class="kw">function</span> <span class="fn">App</span>() {
+  <span class="kw">return</span> (
+    <span class="op">&lt;</span><span class="tag">div</span><span class="op">&gt;</span>
+        <span class="com">{"// Reusing the Button component"}</span>
+        <span class="op">&lt;</span><span class="tag">Button</span> <span class="op">/&gt;</span>
+        <span class="op">&lt;</span><span class="tag">Button</span> <span class="op">/&gt;</span>
+        <span class="op">&lt;</span><span class="tag">Button</span> <span class="op">/&gt;</span>
+    <span class="op">&lt;/</span><span class="tag">div</span><span class="op">&gt;</span>
+  );
+}
+</div>
+            </article>
+        </section>
+
+        <!-- MODULE 4: PROPS -->
+        <section id="props">
+            <article>
+                <h2>4. Props (Properties)</h2>
+                <p>Components are useless if they are static. Props allow us to pass data <strong>into</strong> a component to make it dynamic.</p>
+
+                <h3>Receiving Props</h3>
+                <p>We pass props as arguments to the function. We can destructure them immediately to make the code cleaner.</p>
+                <div class="code-block">
+<span class="com">// Destructuring props directly in the function arguments</span>
+<span class="kw">function</span> <span class="fn">Greeting</span>({ name, color }) {
+  <span class="kw">return</span> (
+    <span class="op">&lt;</span><span class="tag">h1</span> <span class="attr">style</span>=<span class="op">{{</span> <span class="attr">color</span>: color <span class="op">}}</span><span class="op">&gt;</span>
+        Hello, {name}!
+    <span class="op">&lt;/</span><span class="tag">h1</span><span class="op">&gt;</span>
+  );
+}
+</div>
+
+                <h3>Sending Props</h3>
+                <p>We treat props like HTML attributes.</p>
+                <div class="code-block">
+<span class="kw">function</span> <span class="fn">App</span>() {
+  <span class="kw">return</span> (
+    <span class="op">&lt;</span><span class="tag">div</span><span class="op">&gt;</span>
+        <span class="com">{"// Passing data into Greeting"}</span>
+        <span class="op">&lt;</span><span class="tag">Greeting</span> <span class="attr">name</span>=<span class="str">"Sarah"</span> <span class="attr">color</span>=<span class="str">"blue"</span> <span class="op">/&gt;</span>
+        <span class="op">&lt;</span><span class="tag">Greeting</span> <span class="attr">name</span>=<span class="str">"Mike"</span> <span class="attr">color</span>=<span class="str">"red"</span> <span class="op">/&gt;</span>
+    <span class="op">&lt;/</span><span class="tag">div</span><span class="op">&gt;</span>
+  );
+}
+</div>
+
+                <!-- Quiz 2 -->
+                <div class="quiz">
+                    <div class="quiz-question">True or False: Props are read-only (you cannot change them inside the child component).</div>
+                    <div class="quiz-options">
+                        <div class="quiz-option" onclick="checkAnswer(this, true)">True</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, false)">False</div>
+                    </div>
+                    <div class="feedback"></div>
+                </div>
+            </article>
+        </section>
+
+        <!-- MODULE 5: LISTS -->
+        <section id="lists">
+            <article>
+                <h2>5. Lists and Keys</h2>
+                <p>In React, we don't use `for` loops inside JSX. Instead, we use the JavaScript array method `.map()` to transform data into HTML.</p>
+
+                <h3>Rendering a List</h3>
+                <div class="code-block">
+<span class="kw">function</span> <span class="fn">TodoList</span>() {
+  <span class="kw">const</span> tasks = [<span class="str">"Buy milk"</span>, <span class="str">"Walk dog"</span>, <span class="str">"Code React"</span>];
+
+  <span class="kw">return</span> (
+    <span class="op">&lt;</span><span class="tag">ul</span><span class="op">&gt;</span>
+      {tasks.<span class="fn">map</span>((task, index) => (
+        <span class="op">&lt;</span><span class="tag">li</span> <span class="attr">key</span>=<span class="op">{</span>index<span class="op">}</span><span class="op">&gt;</span>
+          {task}
+        <span class="op">&lt;/</span><span class="tag">li</span><span class="op">&gt;</span>
+      ))}
+    <span class="op">&lt;/</span><span class="tag">ul</span><span class="op">&gt;</span>
+  );
+}
+</div>
+
+                <div class="note">
+                    <strong>Important: The `key` prop</strong><br>
+                    When rendering lists, React needs a unique identifier for each item to update the screen efficiently. We add `key={index}` (or a unique ID from data). If you skip this, React will complain in the console.
+                </div>
+
+                <h3>Rendering Objects (Common Real World Scenario)</h3>
+                <div class="code-block">
+<span class="kw">function</span> <span class="fn">ProductList</span>() {
+  <span class="kw">const</span> products = [
+    { <span class="attr">id</span>: 1, <span class="attr">name</span>: <span class="str">"Laptop"</span>, <span class="attr">price</span>: 999 },
+    { <span class="attr">id</span>: 2, <span class="attr">name</span>: <span class="str">"Phone"</span>, <span class="attr">price</span>: 699 },
+  ];
+
+  <span class="kw">return</span> (
+    <span class="op">&lt;</span><span class="tag">div</span><span class="op">&gt;</span>
+      {products.<span class="fn">map</span>((item) => (
+        <span class="op">&lt;</span><span class="tag">div</span> <span class="attr">key</span>=<span class="op">{</span>item.id<span class="op">}</span> <span class="attr">className</span>=<span class="str">"product"</span><span class="op">&gt;</span>
+          <span class="op">&lt;</span><span class="tag">h3</span><span class="op">&gt;</span>{item.name}<span class="op">&lt;/</span><span class="tag">h3</span><span class="op">&gt;</span>
+          <span class="op">&lt;</span><span class="tag">p</span><span class="op">&gt;</span>${item.price}<span class="op">&lt;/</span><span class="tag">p</span><span class="op">&gt;</span>
+        <span class="op">&lt;/</span><span class="tag">div</span><span class="op">&gt;</span>
+      ))}
+    <span class="op">&lt;/</span><span class="tag">div</span><span class="op">&gt;</span>
+  );
+}
+</div>
+            </article>
+        </section>
+
+        <!-- MODULE 6: STATE -->
+        <section id="state">
+            <article>
+                <h2>6. State and Interaction (Hooks)</h2>
+                <p>Props are immutable (read-only). To make things change (like clicking a "Like" button), we need <strong>State</strong>.</p>
+                <p>We use a special function called `useState` (a "Hook") to add memory to our components.</p>
+
+                <h3>The useState Hook</h3>
+                <div class="code-block">
+<span class="kw">import</span> { useState } <span class="kw">from</span> <span class="str">'react'</span>;
+
+<span class="kw">function</span> <span class="fn">Counter</span>() {
+  <span class="com">// Syntax: const [currentValue, updateFunction] = useState(initialValue)</span>
+  <span class="kw">const</span> [count, setCount] = <span class="fn">useState</span>(0);
+
+  <span class="kw">function</span> <span class="fn">handleIncrement</span>() {
+    <span class="com">// ALWAYS use the function to update state!</span>
+    <span class="fn">setCount</span>(count + 1);
+  }
+
+  <span class="kw">return</span> (
+    <span class="op">&lt;</span><span class="tag">div</span><span class="op">&gt;</span>
+      <span class="op">&lt;</span><span class="tag">p</span><span class="op">&gt;</span>Count: {count}<span class="op">&lt;/</span><span class="tag">p</span><span class="op">&gt;</span>
+      
+      <span class="com">{"// Attach the function to the button click event"}</span>
+      <span class="op">&lt;</span><span class="tag">button</span> <span class="attr">onClick</span>=<span class="op">{</span>handleIncrement<span class="op">}</span><span class="op">&gt;</span>
+        Add 1
+      <span class="op">&lt;/</span><span class="tag">button</span><span class="op">&gt;</span>
+    <span class="op">&lt;/</span><span class="tag">div</span><span class="op">&gt;</span>
+  );
+}
+</div>
+
+                <h3>Toggle State (Boolean)</h3>
+                <p>Often we just want to show or hide something.</p>
+                <div class="code-block">
+<span class="kw">import</span> { useState } <span class="kw">from</span> <span class="str">'react'</span>;
+
+<span class="kw">function</span> <span class="fn">SecretMessage</span>() {
+  <span class="kw">const</span> [isVisible, setIsVisible] = <span class="fn">useState</span>(<span class="kw">false</span>);
+
+  <span class="kw">return</span> (
+    <span class="op">&lt;</span><span class="tag">div</span><span class="op">&gt;</span>
+      <span class="op">&lt;</span><span class="tag">button</span> <span class="attr">onClick</span>=<span class="op">{()</span> <span class="op">=&gt;</span> <span class="fn">setIsVisible</span>(!isVisible)<span class="op">}</span><span class="op">&gt;</span>
+        Toggle Message
+      <span class="op">&lt;/</span><span class="tag">button</span><span class="op">&gt;</span>
+
+      <span class="com">{"// If isVisible is true, render the paragraph"}</span>
+      {isVisible && <span class="op">&lt;</span><span class="tag">p</span><span class="op">&gt;</span>Surprise! Here is the secret.<span class="op">&lt;/</span><span class="tag">p</span><span class="op">&gt;</span>}
+    <span class="op">&lt;/</span><span class="tag">div</span><span class="op">&gt;</span>
+  );
+}
+</div>
+
+                <!-- Quiz 3 -->
+                <div class="quiz">
+                    <div class="quiz-question">Which function is used to update a state variable named `count`?</div>
+                    <div class="quiz-options">
+                        <div class="quiz-option" onclick="checkAnswer(this, false)">updateCount()</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, false)">count()</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, true)">setCount()</div>
+                    </div>
+                    <div class="feedback"></div>
+                </div>
+            </article>
+        </section>
+
+        <!-- MODULE 7: FORMS -->
+        <section id="forms">
+            <article>
+                <h2>7. Forms and Inputs</h2>
+                <p>Forms are tricky because the input field wants to manage its own value, but React wants to manage everything. We use <strong>Controlled Components</strong>.</p>
+
+                <h3>Controlled Input</h3>
+                <div class="code-block">
+<span class="kw">import</span> { useState } <span class="kw">from</span> <span class="str">'react'</span>;
+
+<span class="kw">function</span> <span class="fn">ContactForm</span>() {
+  <span class="kw">const</span> [text, setText] = <span class="fn">useState</span>(<span class="str">""</span>);
+
+  <span class="kw">function</span> <span class="fn">handleChange</span>(e) {
+    <span class="com">// Update state with whatever the user typed</span>
+    <span class="fn">setText</span>(e.target.value);
+  }
+
+  <span class="kw">return</span> (
+    <span class="op">&lt;</span><span class="tag">form</span><span class="op">&gt;</span>
+      <span class="op">&lt;</span><span class="tag">input</span>
+        <span class="attr">type</span>=<span class="str">"text"</span>
+        <span class="attr">value</span>=<span class="op">{</span>text<span class="op">}</span>       <span class="com">{"// 1. Bind value to state"}</span>
+        <span class="attr">onChange</span>=<span class="op">{</span>handleChange<span class="op">}</span> <span class="com">{"// 2. Listen for changes"}</span>
+      <span class="op">/&gt;</span>
+      
+      <span class="op">&lt;</span><span class="tag">p</span><span class="op">&gt;</span>You typed: {text}<span class="op">&lt;/</span><span class="tag">p</span><span class="op">&gt;</span>
+    <span class="op">&lt;/</span><span class="tag">form</span><span class="op">&gt;</span>
+  );
+}
+</div>
+            </article>
+        </section>
+
+        <!-- ADVANCED: PRODUCT HUNT -->
+        <section id="producthunt">
+            <article>
+                <h2>8. Building Product Hunt (Putting it together)</h2>
+                <p>Let's combine our skills to build a simple Product Hunt clone. We will have a list of products and a vote button.</p>
+                <div class="code-block">
+<span class="kw">import</span> { useState } <span class="kw">from</span> <span class="str">'react'</span>;
+
+<span class="com">// 1. Child Component: ProductCard</span>
+<span class="kw">function</span> <span class="fn">ProductCard</span>({ title, description, votes }) {
+  <span class="kw">return</span> (
+    <span class="op">&lt;</span><span class="tag">div</span> <span class="attr">style</span>=<span class="op">{{</span> <span class="attr">border</span>: <span class="str">"1px solid #ccc"</span>, <span class="attr">padding</span>: <span class="str">"10px"</span>, <span class="attr">margin</span>: <span class="str">"10px"</span> <span class="op">}}</span><span class="op">&gt;</span>
+      <span class="op">&lt;</span><span class="tag">h3</span><span class="op">&gt;</span>{title}<span class="op">&lt;/</span><span class="tag">h3</span><span class="op">&gt;</span>
+      <span class="op">&lt;</span><span class="tag">p</span><span class="op">&gt;</span>{description}<span class="op">&lt;/</span><span class="tag">p</span><span class="op">&gt;</span>
+      <span class="op">&lt;</span><span class="tag">button</span><span class="op">&gt;</span>â–² {votes}<span class="op">&lt;/</span><span class="tag">button</span><span class="op">&gt;</span>
+    <span class="op">&lt;/</span><span class="tag">div</span><span class="op">&gt;</span>
+  );
+}
+
+<span class="com">// 2. Parent Component: App</span>
+<span class="kw">function</span> <span class="fn">App</span>() {
+  <span class="kw">const</span> [products, setProducts] = <span class="fn">useState</span>([
+    { <span class="attr">id</span>: 1, <span class="attr">title</span>: <span class="str">"Super App"</span>, <span class="attr">description</span>: <span class="str">"Makes coffee"</span>, <span class="attr">votes</span>: 10 },
+    { <span class="attr">id</span>: 2, <span class="attr">title</span>: <span class="str">"Cool Tool"</span>, <span class="attr">description</span>: <span class="str">"Cleans floors"</span>, <span class="attr">votes</span>: 5 },
+  ]);
+
+  <span class="kw">return</span> (
+    <span class="op">&lt;</span><span class="tag">div</span><span class="op">&gt;</span>
+      <span class="op">&lt;</span><span class="tag">h1</span><span class="op">&gt;</span>Trending Products<span class="op">&lt;/</span><span class="tag">h1</span><span class="op">&gt;</span>
+      {products.<span class="fn">map</span>((product) => (
+        <span class="op">&lt;</span><span class="tag">ProductCard</span>
+          <span class="attr">key</span>=<span class="op">{</span>product.id<span class="op">}</span>
+          <span class="attr">title</span>=<span class="op">{</span>product.title<span class="op">}</span>
+          <span class="attr">description</span>=<span class="op">{</span>product.description<span class="op">}</span>
+          <span class="attr">votes</span>=<span class="op">{</span>product.votes<span class="op">}</span>
+        <span class="op">/&gt;</span>
+      ))}
+    <span class="op">&lt;/</span><span class="tag">div</span><span class="op">&gt;</span>
+  );
+}
+</div>
+            </article>
+        </section>
+
+        <!-- ADVANCED: REDUX -->
+        <section id="redux">
+            <article>
+                <h2>9. Intro to Redux</h2>
+                <p>For very large apps, passing props down 5 levels is hard. Redux creates a global "Store" for data.</p>
+                <div class="code-block">
+<span class="com">// 1. Create a "Reducer" (The Chef)</span>
+<span class="kw">function</span> <span class="fn">reducer</span>(state = 0, action) {
+  <span class="kw">switch</span> (action.type) {
+    <span class="kw">case</span> <span class="str">'INCREMENT'</span>:
+      <span class="kw">return</span> state + 1;
+    <span class="kw">default</span>:
+      <span class="kw">return</span> state;
+  }
+}
+
+<span class="com">// 2. Create the Store (The Kitchen)</span>
+<span class="kw">import</span> { createStore } <span class="kw">from</span> <span class="str">'redux'</span>;
+<span class="kw">const</span> store = <span class="fn">createStore</span>(reducer);
+
+<span class="com">// 3. Dispatch Action (Order Food)</span>
+store.<span class="fn">dispatch</span>({ <span class="attr">type</span>: <span class="str">'INCREMENT'</span> });
+console.<span class="fn">log</span>(store.<span class="fn">getState</span>()); <span class="com">// Output: 1</span>
+</div>
+            </article>
+        </section>
+
+        <!-- ADVANCED: GRAPHQL -->
+        <section id="graphql">
+            <article>
+                <h2>10. Intro to GraphQL</h2>
+                <p>REST APIs give you fixed data. GraphQL lets you ask for exactly what you need.</p>
+                <div class="code-block">
+<span class="com">// Instead of fetching /users (which gives everything), we ask:</span>
+
+<span class="kw">const</span> query = <span class="str">`</span>
+  <span class="kw">query</span> {
+    <span class="fn">user</span>(id: <span class="str">"1"</span>) {
+      name
+      email
+      <span class="com">{/* We only ask for name and email */}</span>
+    }
+  }
+<span class="str">`</span>;
+
+<span class="kw">fetch</span>(<span class="str">'https://api.example.com/graphql'</span>, {
+  <span class="attr">method</span>: <span class="str">'POST'</span>,
+  <span class="attr">body</span>: <span class="fn">JSON</span>.<span class="fn">stringify</span>({ <span class="attr">query</span>: query })
+}).<span class="fn">then</span>(res => res.<span class="fn">json</span>());
+</div>
+            </article>
+        </section>
+
+    </main>
+</div>
+
+<script>
+    // Simple Interactive Quiz Logic
+    function checkAnswer(element, isCorrect) {
+        // Find the feedback element inside the parent quiz container
+        const feedback = element.parentElement.parentElement.querySelector('.feedback');
+        
+        // Remove previous styles
+        element.parentElement.querySelectorAll('.quiz-option').forEach(opt => {
+            opt.classList.remove('correct', 'wrong');
+        });
+
+        if (isCorrect) {
+            element.classList.add('correct');
+            feedback.innerHTML = "<span style='color: var(--accent)'>âœ” Correct!</span>";
+        } else {
+            element.classList.add('wrong');
+            feedback.innerHTML = "<span style='color: var(--error)'>âœ˜ Try again.</span>";
+        }
+    }
+
+    // Sidebar active state on scroll
+    const sections = document.querySelectorAll('section');
+    const navLinks = document.querySelectorAll('nav a');
+
+    window.addEventListener('scroll', () => {
+        let current = '';
+        sections.forEach(section => {
+            const sectionTop = section.offsetTop;
+            if (scrollY >= (sectionTop - 200)) {
+                current = section.getAttribute('id');
+            }
+        });
+
+        navLinks.forEach(a => {
+            a.classList.remove('active');
+            if (a.getAttribute('href').includes(current)) {
+                a.classList.add('active');
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
